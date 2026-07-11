@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rentacar 01TJ — Премиальная аренда авто в Душанбе</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #c41e1e;
+            --primary-hover: #e02424;
+            --gold: #d4a853;
+            --gold-light: #f0d48a;
+            --bg-dark: #080808;
+            --bg-card: #121212;
+            --bg-light: #1a1a1a;
+            --text-white: #ffffff;
+            --text-gray: #8a8a8a;
+            --text-light: #c0c0c0;
+            --border: #2a2a2a;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ============ LOADER ============ */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #0a0a0a 0%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            overflow: hidden;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-car-container {
+            position: absolute;
+            top: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 45%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-car {
+            position: absolute;
+            width: 200px;
+            opacity: 0;
+            animation: carApproach 3.5s ease-out forwards;
+        }
+
+        @keyframes carApproach {
+            0% {
+                transform: scale(0.1) translateY(100px);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.3;
+            }
+            60% {
+                transform: scale(0.8) translateY(20px);
+                opacity: 0.8;
+            }
+            80% {
+                transform: scale(1.1) translateY(-5px);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .loader-car svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 20px 40px rgba(255, 255, 255, 0.1));
+        }
+
+        .loader-road {
+            position: absolute;
+            bottom: 20%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        .loader-road::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 20px, transparent 20px, transparent 40px);
+            animation: roadMove 0.5s linear infinite;
+        }
+
+        @keyframes roadMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(40px); }
+        }
+
+        .loader-text-block {
+            margin-top: -30px;
+            z-index: 2;
+        }
+
+        .loader-logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: logoAppear 1s ease-out 2.5s forwards, logoShine 2s ease-in-out 2.5s infinite;
+        }
+
+        @keyframes logoAppear {
+            to { opacity: 1; }
+        }
+
+        @keyframes logoShine {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .loader-subtitle {
+            margin-top: 10px;
+            font-size: 13px;
+            letter-spacing: 4px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            opacity: 0;
+            animation: logoAppear 1s ease-out 2.8s forwards;
+        }
+
+        .loader-progress {
+            margin-top: 25px;
+            width: 200px;
+            height: 2px;
+            background: var(--border);
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 2px;
+            overflow: hidden;
+            opacity: 0;
+            animation: logoAppear 1s ease-out 3s forwards;
+        }
+
+        .loader-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--primary));
+            width: 0%;
+            animation: progressFill 0.8s ease-in-out 3s forwards;
+        }
+
+        @keyframes progressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(8, 8, 8, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.4s ease;
+        }
+
+        header.scrolled {
+            background: rgba(8, 8, 8, 0.98);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 2px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .logo span {
+            color: var(--gold);
+            font-weight: 400;
+            font-size: 14px;
+            letter-spacing: 3px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, var(--primary), #a01818);
+            border: none;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(196, 30, 30, 0.3);
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(196, 30, 30, 0.5);
+        }
+
+        /* ============ MOBILE MENU ============ */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0f0f0f 0%, #080808 100%);
+            z-index: 1001;
+            transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 100px 40px 40px;
+            overflow-y: auto;
+            border-left: 1px solid var(--border);
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        .menu-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .menu-close:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .menu-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-white);
+        }
+
+        .menu-brand-sub {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .mobile-menu a {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 0;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--gold);
+            padding-left: 10px;
+        }
+
+        .mobile-menu a i {
+            width: 24px;
+            color: var(--gold);
+            font-size: 16px;
+        }
+
+        .menu-lang-switcher {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .menu-lang-switcher p {
+            color: var(--text-gray);
+            margin-bottom: 16px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-gray);
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: #000;
+            border-color: var(--gold);
+        }
+
+        .menu-contact-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .menu-contact-info a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            font-size: 15px;
+            border: none;
+        }
+
+        .menu-contact-info a i {
+            width: 20px;
+        }
+
+        /* ============ VIEWS ============ */
+        .view {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeInView 0.6s ease;
+        }
+
+        @keyframes fadeInView {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============ HERO ============ */
+        .hero {
+            margin-top: 80px;
+            padding: 140px 0 100px;
+            background: linear-gradient(135deg, rgba(8, 8, 8, 0.85), rgba(8, 8, 8, 0.95)), 
+                        url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1920&q=80') center/cover no-repeat;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at top right, rgba(196, 30, 30, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom left, rgba(212, 168, 83, 0.08) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1.05;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 .accent {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-style: italic;
+        }
+
+        .hero h1 .red {
+            color: var(--primary);
+        }
+
+        .hero-subtitle {
+            font-size: 19px;
+            color: var(--text-light);
+            margin-bottom: 50px;
+            max-width: 580px;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: 'Manrope', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #a01818);
+            color: white;
+            box-shadow: 0 8px 30px rgba(196, 30, 30, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(196, 30, 30, 0.5);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: #000;
+            box-shadow: 0 8px 30px rgba(212, 168, 83, 0.3);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(212, 168, 83, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ============ STATS ============ */
+        .stats {
+            padding: 60px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-item .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .stat-item .stat-label {
+            font-size: 13px;
+            color: var(--text-gray);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ============ SECTIONS ============ */
+        .section {
+            padding: 100px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            font-size: 17px;
+            color: var(--text-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ============ CATEGORIES ============ */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .category-card {
+            background: linear-gradient(145deg, var(--bg-card), var(--bg-light));
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--gold));
+            transform: scaleX(0);
+            transition: transform 0.4s;
+            z-index: 2;
+        }
+
+        .category-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold);
+            box-shadow: var(--shadow);
+        }
+
+        .category-image {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        .category-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to top, var(--bg-card), transparent);
+        }
+
+        .category-content {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .category-card h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .category-card p {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .category-count {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(212, 168, 83, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* ============ ADVANTAGES ============ */
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .advantage-card {
+            background: var(--bg-card);
+            padding: 36px 28px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .advantage-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+        }
+
+        .advantage-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary), #a01818);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .advantage-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .advantage-card p {
+            color: var(--text-gray);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* ============ CATEGORY PAGE ============ */
+        .page-header {
+            margin-top: 80px;
+            padding: 80px 0 60px;
+            background: radial-gradient(ellipse at top, rgba(196, 30, 30, 0.1), transparent 70%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            color: var(--gold-light);
+            gap: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 52px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            font-size: 17px;
+            color: var(--text-gray);
+            max-width: 600px;
+        }
+
+        /* ============ CAR CARDS ============ */
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 28px;
+        }
+
+        .car-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .car-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            box-shadow: var(--shadow);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        .car-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to top, var(--bg-card), transparent);
+        }
+
+        .car-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            padding: 6px 14px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gold);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+        }
+
+        .car-info {
+            padding: 24px;
+        }
+
+        .car-info h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .car-price {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 16px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .car-price span {
+            font-size: 14px;
+            color: var(--text-gray);
+            font-weight: 500;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .car-features {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .car-feature {
+            font-size: 13px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .car-feature i {
+            color: var(--gold);
+            font-size: 12px;
+        }
+
+        .car-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), #a01818);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .car-btn:hover {
+            background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+            transform: translateY(-2px);
+        }
+
+        /* ============ CAR DETAIL PAGE ============ */
+        .car-detail-hero {
+            margin-top: 80px;
+            position: relative;
+            height: 500px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .car-detail-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(8, 8, 8, 0.3), rgba(8, 8, 8, 0.95));
+        }
+
+        .car-detail-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 60px 24px;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .car-detail-content h1 {
+            font-size: 56px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .car-detail-price {
+            font-size: 32px;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        .car-detail-price span {
+            font-size: 16px;
+            color: var(--text-gray);
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .car-detail-body {
+            padding: 60px 0;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+        }
+
+        .detail-main h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .detail-main p {
+            color: var(--text-light);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .spec-item {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .spec-item .spec-label {
+            font-size: 12px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .spec-item .spec-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .detail-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .booking-card {
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .booking-card h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .booking-card .form-group {
+            margin-bottom: 16px;
+        }
+
+        .booking-card label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .booking-card input,
+        .booking-card select {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .booking-card input:focus,
+        .booking-card select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .booking-total {
+            background: var(--bg-dark);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .booking-total .total-label {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+
+        .booking-total .total-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ============ CONDITIONS PAGE ============ */
+        .conditions-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .condition-block {
+            background: var(--bg-card);
+            padding: 36px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .condition-block h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .condition-block h3 i {
+            color: var(--primary);
+        }
+
+        .condition-block ul {
+            list-style: none;
+        }
+
+        .condition-block li {
+            padding: 12px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--text-light);
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .condition-block li:last-child {
+            border-bottom: none;
+        }
+
+        .condition-block li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-size: 12px;
+        }
+
+        /* ============ REVIEWS ============ */
+        .reviews-slider {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gold) var(--bg-card);
+        }
+
+        .reviews-slider::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .reviews-slider::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        .reviews-slider::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 3px;
+        }
+
+        .review-card {
+            min-width: 360px;
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            scroll-snap-align: start;
+            transition: all 0.3s;
+        }
+
+        .review-card:hover {
+            border-color: var(--gold);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .review-avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .review-info h4 {
+            font-size: 18px;
+            margin-bottom: 4px;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+        }
+
+        .review-info a {
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .review-stars {
+            color: var(--gold);
+            margin-bottom: 16px;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            color: var(--text-light);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* ============ FAQ ============ */
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: var(--gold);
+        }
+
+        .faq-question {
+            padding: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 17px;
+            transition: all 0.3s;
+        }
+
+        .faq-question i {
+            transition: transform 0.3s;
+            color: var(--gold);
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+        }
+
+        .faq-answer p {
+            padding: 0 24px 24px;
+            color: var(--text-gray);
+            line-height: 1.7;
+        }
+
+        /* ============ CONTACTS ============ */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover {
+            border-color: var(--gold);
+            transform: translateX(5px);
+        }
+
+        .contact-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary), #a01818);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .contact-details h3 {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-details a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .contact-details a:hover {
+            color: var(--gold);
+        }
+
+        .map-container {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            height: 450px;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(0.5) invert(0.92) contrast(0.9);
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: var(--bg-card);
+            padding: 60px 0 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .footer-logo span {
+            color: var(--gold);
+        }
+
+        .footer-desc {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-link {
+            width: 44px;
+            height: 44px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .social-link:hover {
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            border-color: transparent;
+            transform: translateY(-3px);
+        }
+
+        .footer-links h3 {
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 15px;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            color: var(--text-gray);
+            font-size: 13px;
+        }
+
+        /* ============ ANIMATIONS ============ */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 968px) {
+            .hero h1 { font-size: 42px; }
+            .section-title { font-size: 36px; }
+            .page-header h1 { font-size: 38px; }
+            .car-detail-content h1 { font-size: 38px; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .contacts-grid { grid-template-columns: 1fr; }
+            .footer-content { grid-template-columns: 1fr; gap: 30px; }
+            .mobile-menu { max-width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            .hero { padding: 100px 0 60px; }
+            .hero h1 { font-size: 32px; }
+            .hero-subtitle { font-size: 16px; }
+            .section { padding: 60px 0; }
+            .section-title { font-size: 28px; }
+            .page-header h1 { font-size: 30px; }
+            .car-detail-content h1 { font-size: 28px; }
+            .car-detail-hero { height: 350px; }
+            .review-card { min-width: 300px; }
+            .loader-logo-text { font-size: 32px; }
+            .loader-car { width: 150px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <div class="loader-car-container">
+                <div class="loader-car">
+                    <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Dark car silhouette with glowing LED lights -->
+                        
+                        <!-- Car body - dark silhouette -->
+                        <path d="M 80 120 Q 80 110 90 108 L 130 108 L 150 90 Q 160 82 175 80 L 225 80 Q 240 80 250 88 L 270 108 L 310 110 Q 320 112 320 120 L 320 130 Q 320 135 315 135 L 85 135 Q 80 135 80 130 Z" 
+                              fill="#0a0a0a" stroke="#1a1a1a" stroke-width="1"/>
+                        
+                        <!-- Windshield -->
+                        <path d="M 155 92 L 175 84 L 225 84 L 245 92 L 265 108 L 135 108 Z" 
+                              fill="#050505" stroke="#1a1a1a" stroke-width="0.5"/>
+                        
+                        <!-- Center divider -->
+                        <line x1="200" y1="84" x2="200" y2="108" stroke="#1a1a1a" stroke-width="1"/>
+                        
+                        <!-- Side mirrors -->
+                        <ellipse cx="120" cy="100" rx="8" ry="5" fill="#0a0a0a"/>
+                        <ellipse cx="280" cy="100" rx="8" ry="5" fill="#0a0a0a"/>
+                        
+                        <!-- LED Headlights - Left -->
+                        <path d="M 85 115 L 130 115 L 135 118 L 135 122 L 130 125 L 85 125 Z" 
+                              fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.95">
+                            <animate attributeName="opacity" values="0.7;1;0.7" dur="1.5s" repeatCount="indefinite"/>
+                        </path>
+                        <path d="M 88 118 L 125 118" stroke="#ffffff" stroke-width="1.5" opacity="0.8">
+                            <animate attributeName="opacity" values="0.5;0.9;0.5" dur="1.5s" repeatCount="indefinite"/>
+                        </path>
+                        
+                        <!-- LED Headlights - Right -->
+                        <path d="M 270 115 L 315 115 L 320 118 L 320 122 L 315 125 L 270 125 Z" 
+                              fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.95">
+                            <animate attributeName="opacity" values="0.7;1;0.7" dur="1.5s" repeatCount="indefinite"/>
+                        </path>
+                        <path d="M 275 118 L 312 118" stroke="#ffffff" stroke-width="1.5" opacity="0.8">
+                            <animate attributeName="opacity" values="0.5;0.9;0.5" dur="1.5s" repeatCount="indefinite"/>
+                        </path>
+                        
+                        <!-- LED Light bar across front -->
+                        <line x1="135" y1="120" x2="265" y2="120" stroke="#ffffff" stroke-width="2" opacity="0.9">
+                            <animate attributeName="opacity" values="0.6;1;0.6" dur="1.5s" repeatCount="indefinite"/>
+                        </line>
+                        
+                        <!-- Light glow effect -->
+                        <ellipse cx="110" cy="120" rx="30" ry="15" fill="url(#lightGlow)" opacity="0.3">
+                            <animate attributeName="opacity" values="0.2;0.4;0.2" dur="1.5s" repeatCount="indefinite"/>
+                        </ellipse>
+                        <ellipse cx="290" cy="120" rx="30" ry="15" fill="url(#lightGlow)" opacity="0.3">
+                            <animate attributeName="opacity" values="0.2;0.4;0.2" dur="1.5s" repeatCount="indefinite"/>
+                        </ellipse>
+                        
+                        <!-- Gradients -->
+                        <defs>
+                            <radialGradient id="lightGlow">
+                                <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.5"/>
+                                <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0"/>
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="loader-road"></div>
+            </div>
+            <div class="loader-text-block">
+                <div class="loader-logo-text">RENTACAR</div>
+                <div class="loader-subtitle">Premium Auto Rental · Dushanbe</div>
+                <div class="loader-progress">
+                    <div class="loader-progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENU OVERLAY -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- MOBILE MENU -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="menu-close" id="menuClose">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="menu-brand">RENTACAR</div>
+        <div class="menu-brand-sub">Premium · Dushanbe</div>
+        
+        <a href="#" onclick="showView('home'); closeMenu();">
+            <i class="fas fa-home"></i>
+            <span data-lang="menuHome">Главная</span>
+        </a>
+        <a href="#" onclick="showView('home'); setTimeout(()=>document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'}), 100); closeMenu();">
+            <i class="fas fa-car"></i>
+            <span data-lang="menuCatalog">Каталог автомобилей</span>
+        </a>
+        <a href="#" onclick="showView('conditions'); closeMenu();">
+            <i class="fas fa-file-contract"></i>
+            <span data-lang="menuConditions">Условия аренды</span>
+        </a>
+        <a href="#" onclick="showView('home'); setTimeout(()=>document.getElementById('reviews-section').scrollIntoView({behavior:'smooth'}), 100); closeMenu();">
+            <i class="fas fa-star"></i>
+            <span data-lang="menuReviews">Отзывы</span>
+        </a>
+        <a href="#" onclick="showView('home'); setTimeout(()=>document.getElementById('contacts-section').scrollIntoView({behavior:'smooth'}), 100); closeMenu();">
+            <i class="fas fa-map-marker-alt"></i>
+            <span data-lang="menuAddress">Адрес</span>
+        </a>
+        <a href="#" onclick="showView('home'); setTimeout(()=>document.getElementById('contacts-section').scrollIntoView({behavior:'smooth'}), 100); closeMenu();">
+            <i class="fas fa-phone"></i>
+            <span data-lang="menuContacts">Контакты</span>
+        </a>
+
+        <div class="menu-contact-info">
+            <a href="tel:+992200305172">
+                <i class="fas fa-phone"></i>
+                <span>+992 200 305 172</span>
+            </a>
+            <a href="https://wa.me/992200305172" target="_blank">
+                <i class="fab fa-whatsapp"></i>
+                <span>WhatsApp</span>
+            </a>
+            <a href="https://t.me/tilloew7" target="_blank">
+                <i class="fab fa-telegram"></i>
+                <span>Telegram</span>
+            </a>
+        </div>
+
+        <div class="menu-lang-switcher">
+            <p data-lang="selectLang">Язык / Language / Забон</p>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru">RU</button>
+                <button class="lang-btn" data-lang="tj">TJ</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header id="header">
+        <div class="header-content">
+            <a href="#" class="logo" onclick="showView('home'); return false;">
+                <div class="logo-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                RENTACAR <span>01TJ</span>
+            </a>
+            <button class="menu-btn" id="menuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ============ HOME VIEW ============ -->
+    <div class="view active" id="view-home">
+        <!-- HERO -->
+        <section class="hero">
+            <div class="container hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-crown"></i>
+                    <span data-lang="heroBadge">Премиальный сервис с 2015 года</span>
+                </div>
+                <h1>
+                    <span data-lang="heroTitle1">Аренда авто в</span> 
+                    <span class="accent">Душанбе</span><br>
+                    <span data-lang="heroTitle2">на </span><span class="red" data-lang="heroTitle3">высшем уровне</span>
+                </h1>
+                <p class="hero-subtitle" data-lang="heroSubtitle">
+                    Быстрое оформление за 30 минут ✦ Минимальный залог ✦ Премиальный автопарк  Полное сопровождение сделки
+                </p>
+                <div class="hero-buttons">
+                    <a href="#catalog-section" class="btn btn-gold" onclick="document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'}); return false;">
+                        <i class="fas fa-car-side"></i>
+                        <span data-lang="viewCars">Посмотреть каталог</span>
+                    </a>
+                    <a href="https://wa.me/992200305172" target="_blank" class="btn btn-outline">
+                        <i class="fab fa-whatsapp"></i>
+                        <span data-lang="bookNow">Написать в WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATS -->
+        <section class="stats">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">10+</div>
+                        <div class="stat-label" data-lang="stat1">Лет на рынке</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label" data-lang="stat2">Довольных клиентов</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label" data-lang="stat3">Автомобилей</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">99%</div>
+                        <div class="stat-label" data-lang="stat4">Положительных отзывов</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="section" id="catalog-section">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <div class="section-label" data-lang="catLabel">Наш автопарк</div>
+                    <h2 class="section-title" data-lang="catTitle">Выберите категорию</h2>
+                    <p class="section-subtitle" data-lang="catSubtitle">От эконом-класса до премиальных внедорожников — найдём автомобиль под любые задачи</p>
+                </div>
+                <div class="categories-grid">
+                    <div class="category-card fade-in" onclick="showCategory('sedan')">
+                        <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800')"></div>
+                        <div class="category-content">
+                            <h3 data-lang="catSedans">Седаны</h3>
+                            <p data-lang="catSedansDesc">Комфорт для деловых поездок</p>
+                            <div class="category-count">4 авто</div>
+                        </div>
+                    </div>
+                    <div class="category-card fade-in" onclick="showCategory('suv')">
+                        <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800')"></div>
+                        <div class="category-content">
+                            <h3 data-lang="catSUVs">Внедорожники</h3>
+                            <p data-lang="catSUVsDesc">Мощь для любых дорог</p>
+                            <div class="category-count">2 авто</div>
+                        </div>
+                    </div>
+                    <div class="category-card fade-in" onclick="showCategory('crossover')">
+                        <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800')"></div>
+                        <div class="category-content">
+                            <h3 data-lang="catCrossovers">Кроссоверы</h3>
+                            <p data-lang="catCrossoversDesc">Универсальность и стиль</p>
+                            <div class="category-count">3 авто</div>
+                        </div>
+                    </div>
+                    <div class="category-card fade-in" onclick="showCategory('wagon')">
+                        <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1542362567-b07e54358753?w=800')"></div>
+                        <div class="category-content">
+                            <h3 data-lang="catWagons">Универсалы</h3>
+                            <p data-lang="catWagonsDesc">Простор для семьи и багажа</p>
+                            <div class="category-count">2 авто</div>
+                        </div>
+                    </div>
+                    <div class="category-card fade-in" onclick="showCategory('minivan')">
+                        <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800')"></div>
+                        <div class="category-content">
+                            <h3 data-lang="catMinivans">Минивэны</h3>
+                            <p data-lang="catMinivansDesc">Комфорт для большой компании</p>
+                            <div class="category-count">2 авто</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADVANTAGES -->
+        <section class="section" style="background: var(--bg-card);">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <div class="section-label" data-lang="advLabel">Преимущества</div>
+                    <h2 class="section-title" data-lang="advTitle">Почему выбирают нас</h2>
+                </div>
+                <div class="advantages-grid">
+                    <div class="advantage-card fade-in">
+                        <div class="advantage-icon"><i class="fas fa-gem"></i></div>
+                        <h3 data-lang="adv1Title">Премиальное качество</h3>
+                        <p data-lang="adv1Text">Все автомобили проходят тщательную проверку и регулярное ТО.</p>
+                    </div>
+                    <div class="advantage-card fade-in">
+                        <div class="advantage-icon"><i class="fas fa-coins"></i></div>
+                        <h3 data-lang="adv2Title">Лучшие цены</h3>
+                        <p data-lang="adv2Text">Прозрачное ценообразование без скрытых комиссий.</p>
+                    </div>
+                    <div class="advantage-card fade-in">
+                        <div class="advantage-icon"><i class="fas fa-clock"></i></div>
+                        <h3 data-lang="adv3Title">Быстрое оформление</h3>
+                        <p data-lang="adv3Text">Получите автомобиль за 30 минут.</p>
+                    </div>
+                    <div class="advantage-card fade-in">
+                        <div class="advantage-icon"><i class="fas fa-headset"></i></div>
+                        <h3 data-lang="adv4Title">Поддержка 24/7</h3>
+                        <p data-lang="adv4Text">Круглосуточная техническая помощь.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REVIEWS -->
+        <section class="section" id="reviews-section">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <div class="section-label" data-lang="revLabel">Отзывы</div>
+                    <h2 class="section-title" data-lang="revTitle">Что говорят клиенты</h2>
+                </div>
+                <div class="reviews-slider">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">А</div>
+                            <div class="review-info">
+                                <h4>Александр К.</h4>
+                                <a href="#">@alexander_tj</a>
+                            </div>
+                        </div>
+                        <div class="review-stars">★ ★ ★ ★ ★</div>
+                        <p class="review-text" data-lang="review1Text">Арендовал Mercedes E-Class на неделю. Машина в идеальном состоянии!</p>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">М</div>
+                            <div class="review-info">
+                                <h4>Мадина Р.</h4>
+                                <a href="#">@madina_dushanbe</a>
+                            </div>
+                        </div>
+                        <div class="review-stars">★ ★ ★ ★ ★</div>
+                        <p class="review-text" data-lang="review2Text">Брала Lexus LX 570 для свадьбы. Всё организовали безупречно!</p>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">Ф</div>
+                            <div class="review-info">
+                                <h4>Фарход Н.</h4>
+                                <a href="#">@farkhod_business</a>
+                            </div>
+                        </div>
+                        <div class="review-stars">★ ★ ★ ★ ★</div>
+                        <p class="review-text" data-lang="review3Text">Пользуюсь услугами Rentacar уже полгода. Всегда всё чётко!</p>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">Н</div>
+                            <div class="review-info">
+                                <h4>Нилуфар С.</h4>
+                                <a href="#">@nilufar_travel</a>
+                            </div>
+                        </div>
+                        <div class="review-stars">★ ★ ★ ★ ★</div>
+                        <p class="review-text" data-lang="review4Text">Арендовали Toyota Land Cruiser для поездки в горы. Отлично!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section" style="background: var(--bg-card);">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <div class="section-label" data-lang="faqLabel">FAQ</div>
+                    <h2 class="section-title" data-lang="faqTitle">Частые вопросы</h2>
+                </div>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span data-lang="faq1Q">Минимальный срок аренды?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p data-lang="faq1A">Минимальный срок аренды — 1 сутки (24 часа).</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span data-lang="faq2Q">С какого возраста можно арендовать?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p data-lang="faq2A">От 21 года со стажем вождения от 2 лет.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span data-lang="faq3Q">Какой залог?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p data-lang="faq3A">От 1000 до 5000 TJS в зависимости от класса.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span data-lang="faq4Q">Нужны ли права категории B?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p data-lang="faq4A">Да, необходимы действующие права категории B.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACTS -->
+        <section class="section" id="contacts-section">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <div class="section-label" data-lang="contLabel">Контакты</div>
+                    <h2 class="section-title" data-lang="contTitle">Свяжитесь с нами</h2>
+                </div>
+                <div class="contacts-grid">
+                    <div class="contact-info fade-in">
+                        <div class="contact-item">
+                            <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                            <div class="contact-details">
+                                <h3 data-lang="contactPhone">Телефон</h3>
+                                <a href="tel:+992200305172">+992 200 305 172</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon" style="background: linear-gradient(135deg, #25d366, #128c7e);"><i class="fab fa-whatsapp"></i></div>
+                            <div class="contact-details">
+                                <h3>WhatsApp</h3>
+                                <a href="https://wa.me/992200305172" target="_blank">+992 200 305 172</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon" style="background: linear-gradient(135deg, #0088cc, #005f8c);"><i class="fab fa-telegram"></i></div>
+                            <div class="contact-details">
+                                <h3>Telegram</h3>
+                                <a href="https://t.me/tilloew7" target="_blank">@tilloew7</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon" style="background: linear-gradient(135deg, #e1306c, #833ab4);"><i class="fab fa-instagram"></i></div>
+                            <div class="contact-details">
+                                <h3>Instagram</h3>
+                                <a href="https://www.instagram.com/rentacar_01tj" target="_blank">@rentacar_01tj</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div class="contact-details">
+                                <h3 data-lang="contactAddress">Адрес</h3>
+                                <a href="#">г. Душанбе, Таджикистан</a>
+                            </div>
+                        </div>
+                        <a href="https://maps.google.com/?q=Dushanbe,Tajikistan" target="_blank" class="btn btn-gold" style="margin-top: 10px;">
+                            <i class="fas fa-route"></i>
+                            <span data-lang="routeBtn">Построить маршрут</span>
+                        </a>
+                    </div>
+                    <div class="map-container fade-in">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d48020.83094868!2d68.7500!3d38.5600!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38b5b9a0a8e8e8e9%3A0x1234567890abcdef!2sDushanbe!5e0!3m2!1sen!2s!4v1234567890" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============ CATEGORY VIEW ============ -->
+    <div class="view" id="view-category">
+        <div class="page-header">
+            <div class="container">
+                <a class="back-btn" onclick="showView('home')">
+                    <i class="fas fa-arrow-left"></i>
+                    <span data-lang="backHome">На главную</span>
+                </a>
+                <h1 id="category-title">Категория</h1>
+                <p id="category-subtitle">Описание категории</p>
+            </div>
+        </div>
+        <section class="section">
+            <div class="container">
+                <div class="cars-grid" id="category-cars-grid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============ CAR DETAIL VIEW ============ -->
+    <div class="view" id="view-car">
+        <div class="car-detail-hero" id="car-detail-hero">
+            <div class="car-detail-content">
+                <a class="back-btn" onclick="goBackToCategory()">
+                    <i class="fas fa-arrow-left"></i>
+                    <span data-lang="backCategory">Назад к категории</span>
+                </a>
+                <h1 id="car-detail-title">Название авто</h1>
+                <div class="car-detail-price"><span id="car-detail-price">0</span> TJS <span data-lang="perDay">/ день</span></div>
+            </div>
+        </div>
+        <div class="car-detail-body">
+            <div class="container">
+                <div class="detail-grid">
+                    <div class="detail-main">
+                        <h2 data-lang="carAbout">Об автомобиле</h2>
+                        <p id="car-detail-desc">Описание</p>
+                        
+                        <h2 style="margin-top: 40px;" data-lang="carSpecs">Характеристики</h2>
+                        <div class="specs-grid" id="car-detail-specs"></div>
+
+                        <h2 style="margin-top: 40px;" data-lang="carIncludes">Что включено</h2>
+                        <div class="condition-block" style="margin-top: 20px;">
+                            <ul id="car-detail-includes"></ul>
+                        </div>
+                    </div>
+                    <div class="detail-sidebar">
+                        <div class="booking-card">
+                            <h3 data-lang="quickBook">Быстрое бронирование</h3>
+                            <div class="form-group">
+                                <label data-lang="formName">Имя</label>
+                                <input type="text" id="detail-name" placeholder="Ваше имя">
+                            </div>
+                            <div class="form-group">
+                                <label data-lang="formPhone">Телефон</label>
+                                <input type="tel" id="detail-phone" placeholder="+992">
+                            </div>
+                            <div class="form-group">
+                                <label data-lang="formPickupDate">Дата получения</label>
+                                <input type="date" id="detail-pickup">
+                            </div>
+                            <div class="form-group">
+                                <label data-lang="formReturnDate">Дата возврата</label>
+                                <input type="date" id="detail-return">
+                            </div>
+                            <div class="booking-total">
+                                <div class="total-label" data-lang="calcTotal">Итого</div>
+                                <div class="total-value" id="detail-total">0 TJS</div>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="submitDetailBooking()">
+                                <i class="fab fa-whatsapp"></i>
+                                <span data-lang="bookViaWhatsapp">Забронировать через WhatsApp</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ CONDITIONS VIEW ============ -->
+    <div class="view" id="view-conditions">
+        <div class="page-header">
+            <div class="container">
+                <a class="back-btn" onclick="showView('home')">
+                    <i class="fas fa-arrow-left"></i>
+                    <span data-lang="backHome">На главную</span>
+                </a>
+                <h1 data-lang="condTitle">Условия аренды</h1>
+                <p data-lang="condSubtitle">Всё, что нужно знать перед бронированием</p>
+            </div>
+        </div>
+        <section class="section">
+            <div class="container">
+                <div class="conditions-content">
+                    <div class="condition-block fade-in">
+                        <h3><i class="fas fa-user-check"></i> <span data-lang="condReqTitle">Требования к арендатору</span></h3>
+                        <ul>
+                            <li data-lang="condReq1">Возраст от 21 года (для премиум-авто — от 25 лет)</li>
+                            <li data-lang="condReq2">Водительский стаж не менее 2 лет</li>
+                            <li data-lang="condReq3">Действующие водительские права категории B</li>
+                            <li data-lang="condReq4">Паспорт гражданина РТ или загранпаспорт</li>
+                            <li data-lang="condReq5">Контактный телефон для связи</li>
+                        </ul>
+                    </div>
+
+                    <div class="condition-block fade-in">
+                        <h3><i class="fas fa-coins"></i> <span data-lang="condPayTitle">Оплата и залог</span></h3>
+                        <ul>
+                            <li data-lang="condPay1">Оплата наличными или переводом</li>
+                            <li data-lang="condPay2">Залог: от 1000 до 5000 TJS</li>
+                            <li data-lang="condPay3">Оплата за первый день — при получении</li>
+                            <li data-lang="condPay4">При аренде от 7 дней — скидка 10%</li>
+                            <li data-lang="condPay5">Возможен полный бак или возврат без заправки</li>
+                        </ul>
+                    </div>
+
+                    <div class="condition-block fade-in">
+                        <h3><i class="fas fa-file-signature"></i> <span data-lang="condDocTitle">Документы и договор</span></h3>
+                        <ul>
+                            <li data-lang="condDoc1">Заключаем официальный договор</li>
+                            <li data-lang="condDoc2">Акт приёма-передачи с фиксацией состояния</li>
+                            <li data-lang="condDoc3">Фото- и видеофиксация</li>
+                            <li data-lang="condDoc4">Все условия прозрачны</li>
+                        </ul>
+                    </div>
+
+                    <div class="condition-block fade-in">
+                        <h3><i class="fas fa-shield-alt"></i> <span data-lang="condInsTitle">Страховка и ответственность</span></h3>
+                        <ul>
+                            <li data-lang="condIns1">Все автомобили застрахованы</li>
+                            <li data-lang="condIns2">Арендатор несёт ответственность за ПДД</li>
+                            <li data-lang="condIns3">Запрещено передавать авто третьим лицам</li>
+                            <li data-lang="condIns4">Запрещено использовать в коммерческих целях</li>
+                            <li data-lang="condIns5">Выезд за пределы РТ — по согласованию</li>
+                        </ul>
+                    </div>
+
+                    <div class="condition-block fade-in">
+                        <h3><i class="fas fa-undo"></i> <span data-lang="condRetTitle">Возврат автомобиля</span></h3>
+                        <ul>
+                            <li data-lang="condRet1">Возврат в оговорённое время и месте</li>
+                            <li data-lang="condRet2">При задержке — доплата по тарифу</li>
+                            <li data-lang="condRet3">Авто должно быть в чистом состоянии</li>
+                            <li data-lang="condRet4">Залог возвращается в течение 24 часов</li>
+                            <li data-lang="condRet5">При повреждениях — удержание из залога</li>
+                        </ul>
+                    </div>
+
+                    <div class="condition-block fade-in">
+                        <h3><i class="fas fa-times-circle"></i> <span data-lang="condCancelTitle">Отмена бронирования</span></h3>
+                        <ul>
+                            <li data-lang="condCancel1">Бесплатная отмена за 24 часа</li>
+                            <li data-lang="condCancel2">При отмене менее 24 часов — удержание 30%</li>
+                            <li data-lang="condCancel3">При неявке — удержание 100%</li>
+                            <li data-lang="condCancel4">Перенос даты возможен 1 раз</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">RENTACAR <span>01TJ</span></div>
+                    <p class="footer-desc" data-lang="footerDesc">Премиальная аренда автомобилей в Душанбе.</p>
+                    <div class="social-links">
+                        <a href="https://wa.me/992200305172" class="social-link" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://t.me/tilloew7" class="social-link" target="_blank"><i class="fab fa-telegram"></i></a>
+                        <a href="https://www.instagram.com/rentacar_01tj" class="social-link" target="_blank"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h3 data-lang="footerNav">Навигация</h3>
+                    <ul>
+                        <li><a href="#" onclick="showView('home'); return false;" data-lang="menuHome">Главная</a></li>
+                        <li><a href="#" onclick="showView('home'); setTimeout(()=>document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'}), 100); return false;" data-lang="menuCatalog">Каталог</a></li>
+                        <li><a href="#" onclick="showView('conditions'); return false;" data-lang="menuConditions">Условия</a></li>
+                        <li><a href="#" onclick="showView('home'); setTimeout(()=>document.getElementById('contacts-section').scrollIntoView({behavior:'smooth'}), 100); return false;" data-lang="menuContacts">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h3 data-lang="footerLegal">Правовая информация</h3>
+                    <ul>
+                        <li><a href="#" data-lang="privacyPolicy">Политика конфиденциальности</a></li>
+                        <li><a href="#" data-lang="termsOfService">Условия использования</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 Rentacar 01TJ. <span data-lang="allRightsReserved">Все права защищены.</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============ CAR DATA ============
+        const carsData = {
+            sedan: {
+                title: { ru: 'Седаны', tj: 'Седанҳо', en: 'Sedans' },
+                subtitle: { ru: 'Элегантность и комфорт для деловых поездок', tj: 'Зарофат ва роҳатӣ барои сафарҳои корӣ', en: 'Elegance and comfort for business trips' },
+                cars: [
+                    { id: 'toyota-camry', name: 'Toyota Camry 2023', price: 350, image: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=1200', badge: 'Популярный', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'Toyota Camry — эталон бизнес-седана.', tj: 'Toyota Camry — стандарти седани бизнес.', en: 'Toyota Camry — the benchmark business sedan.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '2.5L'], ['Мощность', '200 л.с.'], ['КПП', 'Автомат'], ['Привод', 'Передний'], ['Расход', '7.5 л/100км']], tj: [['Сол', '2023'], ['Муҳаррик', '2.5L'], ['Қувват', '200 л.с.'], ['Қуттӣ', 'Автомат'], ['Привод', 'Пеш'], ['Сарф', '7.5 л/100км']], en: [['Year', '2023'], ['Engine', '2.5L'], ['Power', '200 hp'], ['Transmission', 'Auto'], ['Drive', 'FWD'], ['Consumption', '7.5 L/100km']] }, includes: { ru: ['Кондиционер', 'Кожаный салон', 'Мультимедиа', 'Камера заднего вида', 'Круиз-контроль', 'Bluetooth'], tj: ['Кондитсионер', 'Салони чармин', 'Мультимедиа', 'Камераи ақиб', 'Круиз-контроль', 'Bluetooth'], en: ['Air conditioning', 'Leather interior', 'Multimedia', 'Rear camera', 'Cruise control', 'Bluetooth'] } },
+                    { id: 'hyundai-sonata', name: 'Hyundai Sonata 2022', price: 300, image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1200', badge: 'Эконом', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'Hyundai Sonata — современный седан.', tj: 'Hyundai Sonata — седани муосир.', en: 'Hyundai Sonata — modern sedan.' }, specs: { ru: [['Год', '2022'], ['Двигатель', '2.0L'], ['Мощность', '150 л.с.'], ['КПП', 'Автомат'], ['Привод', 'Передний'], ['Расход', '7 л/100км']], tj: [['Сол', '2022'], ['Муҳаррик', '2.0L'], ['Қувват', '150 л.с.'], ['Қуттӣ', 'Автомат'], ['Привод', 'Пеш'], ['Сарф', '7 л/100км']], en: [['Year', '2022'], ['Engine', '2.0L'], ['Power', '150 hp'], ['Transmission', 'Auto'], ['Drive', 'FWD'], ['Consumption', '7 L/100km']] }, includes: { ru: ['Кондиционер', 'Тканевый салон', 'Мультимедиа', 'USB-порты', 'Подогрев сидений'], tj: ['Кондитсионер', 'Салони матоъ', 'Мультимедиа', 'USB-портҳо', 'Гармкунии курсиҳо'], en: ['Air conditioning', 'Fabric interior', 'Multimedia', 'USB ports', 'Heated seats'] } },
+                    { id: 'mercedes-e', name: 'Mercedes E-Class 2023', price: 600, image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=1200', badge: 'Премиум', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'Mercedes-Benz E-Class — воплощение роскоши.', tj: 'Mercedes-Benz E-Class — тачассуми ҳашамат.', en: 'Mercedes-Benz E-Class — embodiment of luxury.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '2.0L Turbo'], ['Мощность', '258 л.с.'], ['КПП', '9G-TRONIC'], ['Привод', 'Полный'], ['Расход', '8 л/100км']], tj: [['Сол', '2023'], ['Муҳаррик', '2.0L Turbo'], ['Қувват', '258 л.с.'], ['Қуттӣ', '9G-TRONIC'], ['Привод', 'Пурра'], ['Сарф', '8 л/100км']], en: [['Year', '2023'], ['Engine', '2.0L Turbo'], ['Power', '258 hp'], ['Transmission', '9G-TRONIC'], ['Drive', 'AWD'], ['Consumption', '8 L/100km']] }, includes: { ru: ['Кожаный салон Nappa', 'Панорамная крыша', 'Burmester звук', 'Массаж сидений', 'Адаптивный круиз', '360° камера'], tj: ['Салони чармини Nappa', 'Боми панорамӣ', 'Садои Burmester', 'Массажи курсиҳо', 'Круизи адаптивӣ', 'Камераи 360°'], en: ['Nappa leather', 'Panoramic roof', 'Burmester sound', 'Seat massage', 'Adaptive cruise', '360° camera'] } },
+                    { id: 'bmw-5', name: 'BMW 5 Series 2023', price: 550, image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1200', badge: 'Бизнес', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'BMW 5 Series — спортивный характер.', tj: 'BMW 5 Series — характери варзишӣ.', en: 'BMW 5 Series — sporty character.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '2.0L Turbo'], ['Мощность', '245 л.с.'], ['КПП', '8-ступ. автомат'], ['Привод', 'Полный xDrive'], ['Расход', '7.8 л/100км']], tj: [['Сол', '2023'], ['Муҳаррик', '2.0L Turbo'], ['Қувват', '245 л.с.'], ['Қуттӣ', '8-зина автомат'], ['Привод', 'Пурра xDrive'], ['Сарф', '7.8 л/100км']], en: [['Year', '2023'], ['Engine', '2.0L Turbo'], ['Power', '245 hp'], ['Transmission', '8-speed auto'], ['Drive', 'AWD xDrive'], ['Consumption', '7.8 L/100km']] }, includes: { ru: ['Кожаный салон', 'iDrive система', 'LED фары', 'Парктроники', 'Подогрев сидений', 'Apple CarPlay'], tj: ['Салони чармин', 'Системаи iDrive', 'Чароғҳои LED', 'Парктроник', 'Гармкунии курсиҳо', 'Apple CarPlay'], en: ['Leather interior', 'iDrive system', 'LED headlights', 'Parking sensors', 'Heated seats', 'Apple CarPlay'] } }
+                ]
+            },
+            suv: {
+                title: { ru: 'Внедорожники', tj: 'Внедорожникҳо', en: 'SUVs' },
+                subtitle: { ru: 'Мощь и проходимость для любых дорог', tj: 'Қувват ва гузариш барои ҳамаи роҳҳо', en: 'Power and capability for any road' },
+                cars: [
+                    { id: 'lexus-570', name: 'Lexus LX 570 2022', price: 800, image: 'https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=1200', badge: 'Люкс', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '7 мест' }], desc: { ru: 'Lexus LX 570 — флагманский внедорожник.', tj: 'Lexus LX 570 — внедорожники флагман.', en: 'Lexus LX 570 — flagship SUV.' }, specs: { ru: [['Год', '2022'], ['Двигатель', '5.7L V8'], ['Мощность', '367 л.с.'], ['КПП', '8-ступ. автомат'], ['Привод', 'Полный'], ['Клиренс', '225 мм']], tj: [['Сол', '2022'], ['Муҳаррик', '5.7L V8'], ['Қувват', '367 л.с.'], ['Қуттӣ', '8-зина автомат'], ['Привод', 'Пурра'], ['Клиренс', '225 мм']], en: [['Year', '2022'], ['Engine', '5.7L V8'], ['Power', '367 hp'], ['Transmission', '8-speed auto'], ['Drive', 'AWD'], ['Clearance', '225 mm']] }, includes: { ru: ['Кожаный салон Mark Levinson', 'Пневмоподвеска', 'Мультимедиа 12.3"', 'Камера 360°', 'Подогрев/вентиляция', 'Третий ряд'], tj: ['Салони чармини Mark Levinson', 'Пневмоподвеска', 'Мультимедиа 12.3"', 'Камераи 360°', 'Гармкунӣ/вентилятсия', 'Қатори сеюм'], en: ['Mark Levinson leather', 'Air suspension', '12.3" multimedia', '360° camera', 'Heated/ventilated seats', 'Third row'] } },
+                    { id: 'toyota-landcruiser', name: 'Toyota Land Cruiser 300', price: 700, image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=1200', badge: 'Легенда', features: [{ icon: 'fa-gas-pump', text: 'Дизель' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '7 мест' }], desc: { ru: 'Toyota Land Cruiser 300 — легендарный внедорожник.', tj: 'Toyota Land Cruiser 300 — внедорожникии афсонавӣ.', en: 'Toyota Land Cruiser 300 — legendary SUV.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '3.3L Diesel'], ['Мощность', '309 л.с.'], ['КПП', '10-ступ. автомат'], ['Привод', 'Полный'], ['Клиренс', '230 мм']], tj: [['Сол', '2023'], ['Муҳаррик', '3.3L Дизел'], ['Қувват', '309 л.с.'], ['Қуттӣ', '10-зина автомат'], ['Привод', 'Пурра'], ['Клиренс', '230 мм']], en: [['Year', '2023'], ['Engine', '3.3L Diesel'], ['Power', '309 hp'], ['Transmission', '10-speed auto'], ['Drive', 'AWD'], ['Clearance', '230 mm']] }, includes: { ru: ['Кожаный салон', 'JBL аудиосистема', 'Адаптивная подвеска', 'Камера 360°', 'Система помощи на бездорожье', 'Третий ряд'], tj: ['Салони чармин', 'Аудио JBL', 'Подвескаи адаптивӣ', 'Камераи 360°', 'Системаи кӯмак', 'Қатори сеюм'], en: ['Leather interior', 'JBL audio', 'Adaptive suspension', '360° camera', 'Off-road assist', 'Third row'] } }
+                ]
+            },
+            crossover: {
+                title: { ru: 'Кроссоверы', tj: 'Кроссоверҳо', en: 'Crossovers' },
+                subtitle: { ru: 'Универсальные автомобили для города', tj: 'Мошинҳои универсалӣ барои шаҳр', en: 'Versatile cars for city' },
+                cars: [
+                    { id: 'kia-sorento', name: 'Kia Sorento 2023', price: 400, image: 'https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=1200', badge: 'Семейный', features: [{ icon: 'fa-gas-pump', text: 'Дизель' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '7 мест' }], desc: { ru: 'Kia Sorento — просторный семейный кроссовер.', tj: 'Kia Sorento — кроссовери оилавӣ.', en: 'Kia Sorento — spacious family crossover.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '2.2L Diesel'], ['Мощность', '199 л.с.'], ['КПП', '8-ступ. автомат'], ['Привод', 'Полный'], ['Расход', '7 л/100км']], tj: [['Сол', '2023'], ['Муҳаррик', '2.2L Дизел'], ['Қувват', '199 л.с.'], ['Қуттӣ', '8-зина автомат'], ['Привод', 'Пурра'], ['Сарф', '7 л/100км']], en: [['Year', '2023'], ['Engine', '2.2L Diesel'], ['Power', '199 hp'], ['Transmission', '8-speed auto'], ['Drive', 'AWD'], ['Consumption', '7 L/100km']] }, includes: { ru: ['7 мест', 'Кожаный салон', 'Панорамная крыша', 'Мультимедиа 10.25"', 'Камера заднего вида', 'Apple CarPlay'], tj: ['7 ҷой', 'Салони чармин', 'Боми панорамӣ', 'Мультимедиа 10.25"', 'Камераи ақиб', 'Apple CarPlay'], en: ['7 seats', 'Leather interior', 'Panoramic roof', '10.25" multimedia', 'Rear camera', 'Apple CarPlay'] } },
+                    { id: 'hyundai-tucson', name: 'Hyundai Tucson 2023', price: 380, image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1200', badge: 'Новинка', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'Hyundai Tucson — стильный кроссовер.', tj: 'Hyundai Tucson — кроссовери услубӣ.', en: 'Hyundai Tucson — stylish crossover.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '2.0L'], ['Мощность', '156 л.с.'], ['КПП', '6-ступ. автомат'], ['Привод', 'Полный'], ['Расход', '7.5 л/100км']], tj: [['Сол', '2023'], ['Муҳаррик', '2.0L'], ['Қувват', '156 л.с.'], ['Қуттӣ', '6-зина автомат'], ['Привод', 'Пурра'], ['Сарф', '7.5 л/100км']], en: [['Year', '2023'], ['Engine', '2.0L'], ['Power', '156 hp'], ['Transmission', '6-speed auto'], ['Drive', 'AWD'], ['Consumption', '7.5 L/100km']] }, includes: { ru: ['Кондиционер', 'Тканевый салон', 'Мультимедиа', 'Камера заднего вида', 'Подогрев сидений', 'LED фары'], tj: ['Кондитсионер', 'Салони матоъ', 'Мультимедиа', 'Камераи ақиб', 'Гармкунии курсиҳо', 'Чароғҳои LED'], en: ['Air conditioning', 'Fabric interior', 'Multimedia', 'Rear camera', 'Heated seats', 'LED headlights'] } },
+                    { id: 'toyota-highlander', name: 'Toyota Highlander 2023', price: 650, image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=1200', badge: 'Премиум', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '7 мест' }], desc: { ru: 'Toyota Highlander — флагманский кроссовер.', tj: 'Toyota Highlander — кроссовери флагман.', en: 'Toyota Highlander — flagship crossover.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '3.5L V6'], ['Мощность', '295 л.с.'], ['КПП', '8-ступ. автомат'], ['Привод', 'Полный'], ['Расход', '9 л/100км']], tj: [['Сол', '2023'], ['Муҳаррик', '3.5L V6'], ['Қувват', '295 л.с.'], ['Қуттӣ', '8-зина автомат'], ['Привод', 'Пурра'], ['Сарф', '9 л/100км']], en: [['Year', '2023'], ['Engine', '3.5L V6'], ['Power', '295 hp'], ['Transmission', '8-speed auto'], ['Drive', 'AWD'], ['Consumption', '9 L/100km']] }, includes: { ru: ['7 мест', 'Кожаный салон', 'JBL аудиосистема', 'Панорамная крыша', 'Камера 360°', 'Адаптивный круиз'], tj: ['7 ҷой', 'Салони чармин', 'Аудио JBL', 'Боми панорамӣ', 'Камераи 360°', 'Круизи адаптивӣ'], en: ['7 seats', 'Leather interior', 'JBL audio', 'Panoramic roof', '360° camera', 'Adaptive cruise'] } }
+                ]
+            },
+            wagon: {
+                title: { ru: 'Универсалы', tj: 'Универсалҳо', en: 'Station Wagons' },
+                subtitle: { ru: 'Просторный багажник и комфорт', tj: 'Багажники васеъ ва роҳатӣ', en: 'Spacious trunk and comfort' },
+                cars: [
+                    { id: 'volvo-v90', name: 'Volvo V90 2022', price: 500, image: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=1200', badge: 'Скандинавский', features: [{ icon: 'fa-gas-pump', text: 'Дизель' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'Volvo V90 — шведский универсал.', tj: 'Volvo V90 — универсали шведӣ.', en: 'Volvo V90 — Swedish wagon.' }, specs: { ru: [['Год', '2022'], ['Двигатель', '2.0L Diesel'], ['Мощность', '190 л.с.'], ['КПП', '8-ступ. автомат'], ['Привод', 'Полный AWD'], ['Багажник', '560 л']], tj: [['Сол', '2022'], ['Муҳаррик', '2.0L Дизел'], ['Қувват', '190 л.с.'], ['Қуттӣ', '8-зина автомат'], ['Привод', 'Пурра AWD'], ['Багажник', '560 л']], en: [['Year', '2022'], ['Engine', '2.0L Diesel'], ['Power', '190 hp'], ['Transmission', '8-speed auto'], ['Drive', 'AWD'], ['Trunk', '560 L']] }, includes: { ru: ['Кожаный салон', 'City Safety', 'Bowers & Wilkins', 'Панорамная крыша', 'Навигация', 'Подогрев сидений'], tj: ['Салони чармин', 'City Safety', 'Bowers & Wilkins', 'Боми панорамӣ', 'Навигатсия', 'Гармкунии курсиҳо'], en: ['Leather interior', 'City Safety', 'Bowers & Wilkins', 'Panoramic roof', 'Navigation', 'Heated seats'] } },
+                    { id: 'audi-a6', name: 'Audi A6 Avant 2023', price: 550, image: 'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=1200', badge: 'Немецкий', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '5 мест' }], desc: { ru: 'Audi A6 Avant — немецкий универсал.', tj: 'Audi A6 Avant — универсали олмонӣ.', en: 'Audi A6 Avant — German wagon.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '2.0L TFSI'], ['Мощность', '245 л.с.'], ['КПП', '7-ступ. S tronic'], ['Привод', 'Полный quattro'], ['Багажник', '565 л']], tj: [['Сол', '2023'], ['Муҳаррик', '2.0L TFSI'], ['Қувват', '245 л.с.'], ['Қуттӣ', '7-зина S tronic'], ['Привод', 'Пурра quattro'], ['Багажник', '565 л']], en: [['Year', '2023'], ['Engine', '2.0L TFSI'], ['Power', '245 hp'], ['Transmission', '7-speed S tronic'], ['Drive', 'quattro AWD'], ['Trunk', '565 L']] }, includes: { ru: ['Кожаный салон Valcona', 'Virtual Cockpit', 'Bang & Olufsen', 'Matrix LED', 'Адаптивная подвеска', 'Head-up дисплей'], tj: ['Салони чармини Valcona', 'Virtual Cockpit', 'Bang & Olufsen', 'Matrix LED', 'Подвескаи адаптивӣ', 'Head-up дисплей'], en: ['Valcona leather', 'Virtual Cockpit', 'Bang & Olufsen', 'Matrix LED', 'Adaptive suspension', 'Head-up display'] } }
+                ]
+            },
+            minivan: {
+                title: { ru: 'Минивэны', tj: 'Минивэнҳо', en: 'Minivans' },
+                subtitle: { ru: 'Максимум пространства', tj: 'адди аксари фазо', en: 'Maximum space' },
+                cars: [
+                    { id: 'honda-odyssey', name: 'Honda Odyssey 2022', price: 500, image: 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=1200', badge: 'Семейный', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '8 мест' }], desc: { ru: 'Honda Odyssey — идеальный минивэн.', tj: 'Honda Odyssey — минивэни олӣ.', en: 'Honda Odyssey — perfect minivan.' }, specs: { ru: [['Год', '2022'], ['Двигатель', '3.5L V6'], ['Мощность', '280 л.с.'], ['КПП', '10-ступ. автомат'], ['Привод', 'Передний'], ['Мест', '8']], tj: [['Сол', '2022'], ['Муҳаррик', '3.5L V6'], ['Қувват', '280 л.с.'], ['Қуттӣ', '10-зина автомат'], ['Привод', 'Пеш'], ['Ҷойҳо', '8']], en: [['Year', '2022'], ['Engine', '3.5L V6'], ['Power', '280 hp'], ['Transmission', '10-speed auto'], ['Drive', 'FWD'], ['Seats', '8']] }, includes: { ru: ['8 мест', 'Раздвижные двери', 'Кожаный салон', 'Мультимедиа', 'Камера заднего вида', 'Задний климат-контроль'], tj: ['8 ҷой', 'Дарҳои лағжанда', 'Салони чармин', 'Мультимедиа', 'Камераи ақиб', 'Климат-контроли ақиб'], en: ['8 seats', 'Sliding doors', 'Leather interior', 'Multimedia', 'Rear camera', 'Rear climate control'] } },
+                    { id: 'toyota-alphard', name: 'Toyota Alphard 2023', price: 700, image: 'https://images.unsplash.com/photo-1551830820-330a71b99659?w=1200', badge: 'VIP', features: [{ icon: 'fa-gas-pump', text: 'Бензин' }, { icon: 'fa-cog', text: 'Автомат' }, { icon: 'fa-user', text: '7 мест' }], desc: { ru: 'Toyota Alphard — премиальный минивэн.', tj: 'Toyota Alphard — минивэни премиум.', en: 'Toyota Alphard — premium minivan.' }, specs: { ru: [['Год', '2023'], ['Двигатель', '3.5L V6'], ['Мощность', '300 л.с.'], ['КПП', '8-ступ. автомат'], ['Привод', 'Полный'], ['Мест', '7']], tj: [['Сол', '2023'], ['Муҳаррик', '3.5L V6'], ['Қувват', '300 л.с.'], ['Қуттӣ', '8-зина автомат'], ['Привод', 'Пурра'], ['Ҷойҳо', '7']], en: [['Year', '2023'], ['Engine', '3.5L V6'], ['Power', '300 hp'], ['Transmission', '8-speed auto'], ['Drive', 'AWD'], ['Seats', '7']] }, includes: { ru: ['7 мест', 'Кресла-капитаны', 'Массаж сидений', 'JBL аудиосистема', 'Двойная панорама', 'Холодильник'], tj: ['7 ҷой', 'Курсиҳои капитан', 'Массажи курсиҳо', 'Аудио JBL', 'Панорамаи дукарата', 'Яхдон'], en: ['7 seats', 'Captain chairs', 'Seat massage', 'JBL audio', 'Dual panorama', 'Refrigerator'] } }
+                ]
+            }
+        };
+
+        let currentCategory = null;
+        let currentCar = null;
+
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 4000);
+        });
+
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.add('active');
+            document.getElementById('menuOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        document.getElementById('menuClose').addEventListener('click', closeMenu);
+        document.getElementById('menuOverlay').addEventListener('click', closeMenu);
+
+        function closeMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.getElementById('menuOverlay').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+            window.scrollTo(0, 0);
+            setTimeout(() => {
+                document.querySelectorAll('.fade-in').forEach(el => {
+                    const obs = new IntersectionObserver(function(entries) {
+                        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+                    }, { threshold: 0.1 });
+                    obs.observe(el);
+                });
+            }, 100);
+        }
+
+        function showCategory(catId) {
+            currentCategory = catId;
+            const cat = carsData[catId];
+            const lang = currentLang;
+            document.getElementById('category-title').textContent = cat.title[lang];
+            document.getElementById('category-subtitle').textContent = cat.subtitle[lang];
+            const grid = document.getElementById('category-cars-grid');
+            grid.innerHTML = '';
+            cat.cars.forEach(car => {
+                const card = document.createElement('div');
+                card.className = 'car-card fade-in';
+                card.onclick = () => showCarDetail(catId, car.id);
+                const featuresHtml = car.features.map(f => `<span class="car-feature"><i class="fas ${f.icon}"></i> ${f.text}</span>`).join('');
+                card.innerHTML = `<div class="car-image" style="background-image: url('${car.image}')"><div class="car-badge">${car.badge}</div></div><div class="car-info"><h3>${car.name}</h3><div class="car-price">${car.price} TJS <span data-lang="perDay">/ день</span></div><div class="car-features">${featuresHtml}</div><button class="car-btn" data-lang="bookCar">Забронировать</button></div>`;
+                grid.appendChild(card);
+            });
+            showView('category');
+        }
+
+        function showCarDetail(catId, carId) {
+            const cat = carsData[catId];
+            const car = cat.cars.find(c => c.id === carId);
+            currentCar = { category: catId, car: car };
+            const lang = currentLang;
+            document.getElementById('car-detail-hero').style.backgroundImage = `url('${car.image}')`;
+            document.getElementById('car-detail-title').textContent = car.name;
+            document.getElementById('car-detail-price').textContent = car.price;
+            document.getElementById('car-detail-desc').textContent = car.desc[lang];
+            const specsGrid = document.getElementById('car-detail-specs');
+            specsGrid.innerHTML = '';
+            car.specs[lang].forEach(spec => { specsGrid.innerHTML += `<div class="spec-item"><div class="spec-label">${spec[0]}</div><div class="spec-value">${spec[1]}</div></div>`; });
+            const includesList = document.getElementById('car-detail-includes');
+            includesList.innerHTML = '';
+            car.includes[lang].forEach(item => { includesList.innerHTML += `<li>${item}</li>`; });
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('detail-pickup').setAttribute('min', today);
+            document.getElementById('detail-return').setAttribute('min', today);
+            document.getElementById('detail-pickup').onchange = calculateDetailTotal;
+            document.getElementById('detail-return').onchange = calculateDetailTotal;
+            showView('car');
+        }
+
+        function goBackToCategory() {
+            if (currentCategory) showCategory(currentCategory);
+            else showView('home');
+        }
+
+        function calculateDetailTotal() {
+            const pickup = document.getElementById('detail-pickup').value;
+            const returnD = document.getElementById('detail-return').value;
+            if (pickup && returnD && currentCar) {
+                const p = new Date(pickup);
+                const r = new Date(returnD);
+                const days = Math.max(1, Math.ceil((r - p) / (1000 * 60 * 60 * 24)));
+                const total = days * currentCar.car.price;
+                document.getElementById('detail-total').textContent = total + ' TJS';
+            }
+        }
+
+        function submitDetailBooking() {
+            const name = document.getElementById('detail-name').value;
+            const phone = document.getElementById('detail-phone').value;
+            const pickup = document.getElementById('detail-pickup').value;
+            const returnD = document.getElementById('detail-return').value;
+            if (!name || !phone) {
+                alert(currentLang === 'ru' ? 'Заполните имя и телефон' : currentLang === 'tj' ? 'Ном ва телефонро пур кунед' : 'Fill in name and phone');
+                return;
+            }
+            const total = document.getElementById('detail-total').textContent;
+            const message = `Новый заказ:%0A${name}%0A${phone}%0A${currentCar.car.name}%0A${pickup} - ${returnD}%0AИтого: ${total}`;
+            window.open(`https://wa.me/992200305172?text=${message}`, '_blank');
+        }
+
+        const translations = {
+            ru: { menuHome: 'Главная', menuCatalog: 'Каталог автомобилей', menuConditions: 'Условия аренды', menuReviews: 'Отзывы', menuAddress: 'Адрес', menuContacts: 'Контакты', selectLang: 'Язык / Language / Забон', heroBadge: 'Премиальный сервис с 2015 года', heroTitle1: 'Аренда авто в', heroTitle2: 'на ', heroTitle3: 'высшем уровне', heroSubtitle: 'Быстрое оформление за 30 минут ✦ Минимальный залог ✦ Премиальный автопарк ✦ Полное сопровождение сделки', viewCars: 'Посмотреть каталог', bookNow: 'Написать в WhatsApp', stat1: 'Лет на рынке', stat2: 'Довольных клиентов', stat3: 'Автомобилей', stat4: 'Положительных отзывов', catLabel: 'Наш автопарк', catTitle: 'Выберите категорию', catSubtitle: 'От эконом-класса до премиальных внедорожников', catSedans: 'Седаны', catSedansDesc: 'Комфорт для деловых поездок', catSUVs: 'Внедорожники', catSUVsDesc: 'Мощь для любых дорог', catCrossovers: 'Кроссоверы', catCrossoversDesc: 'Универсальность и стиль', catWagons: 'Универсалы', catWagonsDesc: 'Простор для семьи и багажа', catMinivans: 'Минивэны', catMinivansDesc: 'Комфорт для большой компании', advLabel: 'Преимущества', advTitle: 'Почему выбирают нас', adv1Title: 'Премиальное качество', adv1Text: 'Все автомобили проходят тщательную проверку.', adv2Title: 'Лучшие цены', adv2Text: 'Прозрачное ценообразование.', adv3Title: 'Быстрое оформление', adv3Text: 'Получите автомобиль за 30 минут.', adv4Title: 'Поддержка 24/7', adv4Text: 'Круглосуточная помощь.', revLabel: 'Отзывы', revTitle: 'Что говорят клиенты', review1Text: 'Арендовал Mercedes E-Class. Машина в идеальном состоянии!', review2Text: 'Брала Lexus LX 570 для свадьбы. Всё безупречно!', review3Text: 'Пользуюсь Rentacar полгода. Всегда всё чётко!', review4Text: 'Арендовали Land Cruiser для гор. Отлично!', faqLabel: 'FAQ', faqTitle: 'Частые вопросы', faq1Q: 'Минимальный срок аренды?', faq1A: '1 сутки (24 часа).', faq2Q: 'С какого возраста?', faq2A: 'От 21 года со стажем 2 года.', faq3Q: 'Какой залог?', faq3A: 'От 1000 до 5000 TJS.', faq4Q: 'Нужны ли права B?', faq4A: 'Да, необходимы.', contLabel: 'Контакты', contTitle: 'Свяжитесь с нами', contactPhone: 'Телефон', contactAddress: 'Адрес', routeBtn: 'Построить маршрут', footerDesc: 'Премиальная аренда в Душанбе.', footerNav: 'Навигация', footerLegal: 'Правовая информация', privacyPolicy: 'Политика конфиденциальности', termsOfService: 'Условия использования', allRightsReserved: 'Все права защищены.', backHome: 'На главную', backCategory: 'Назад к категории', perDay: '/ день', bookCar: 'Забронировать', carAbout: 'Об автомобиле', carSpecs: 'Характеристики', carIncludes: 'Что включено', quickBook: 'Быстрое бронирование', formName: 'Имя', formPhone: 'Телефон', formPickupDate: 'Дата получения', formReturnDate: 'Дата возврата', calcTotal: 'Итого', bookViaWhatsapp: 'Забронировать через WhatsApp', condTitle: 'Условия аренды', condSubtitle: 'Всё, что нужно знать', condReqTitle: 'Требования', condReq1: 'Возраст от 21 года', condReq2: 'Стаж не менее 2 лет', condReq3: 'Права категории B', condReq4: 'Паспорт', condReq5: 'Телефон', condPayTitle: 'Оплата и залог', condPay1: 'Наличными или переводом', condPay2: 'Залог: 1000-5000 TJS', condPay3: 'Оплата при получении', condPay4: 'От 7 дней — скидка 10%', condPay5: 'Полный бак или без заправки', condDocTitle: 'Документы', condDoc1: 'Официальный договор', condDoc2: 'Акт приёма-передачи', condDoc3: 'Фото- и видеофиксация', condDoc4: 'Прозрачные условия', condInsTitle: 'Страховка', condIns1: 'Все застрахованы', condIns2: 'Ответственность за ПДД', condIns3: 'Передача третьим запрещена', condIns4: 'Коммерческое использование запрещено', condIns5: 'Выезд за РТ по согласованию', condRetTitle: 'Возврат', condRet1: 'В оговорённое время', condRet2: 'При задержке — доплата', condRet3: 'В чистом состоянии', condRet4: 'Залог за 24 часа', condRet5: 'При повреждениях — удержание', condCancelTitle: 'Отмена', condCancel1: 'Бесплатно за 24 часа', condCancel2: 'Менее 24 часов — 30%', condCancel3: 'Неявка — 100%', condCancel4: 'Перенос 1 раз бесплатно' },
+            tj: { menuHome: 'Асосӣ', menuCatalog: 'Каталоги мошинҳо', menuConditions: 'Шартҳои кироя', menuReviews: 'Шарҳҳо', menuAddress: 'Суроға', menuContacts: 'Тамос', selectLang: 'Забон / Language / Язык', heroBadge: 'Хизматрасонии премиум аз 2015', heroTitle1: 'Кирояи мошин дар', heroTitle2: 'дар ', heroTitle3: 'сатҳи олӣ', heroSubtitle: 'Расмиёти тез дар 30 дақиқа ✦ Гарави кам ✦ Автопарки премиум', viewCars: 'Каталогро бинед', bookNow: 'Ба WhatsApp нависед', stat1: 'Сол дар бозор', stat2: 'Муштариён', stat3: 'Мошинҳо', stat4: 'Шарҳҳои мусбат', catLabel: 'Автопарки мо', catTitle: 'Категорияро интихоб кунед', catSubtitle: 'Аз эконом то премиум', catSedans: 'Седанҳо', catSedansDesc: 'Роҳатӣ барои кор', catSUVs: 'Внедорожникҳо', catSUVsDesc: 'Қувват барои роҳҳо', catCrossovers: 'Кроссоверҳо', catCrossoversDesc: 'Универсалӣ', catWagons: 'Универсалҳо', catWagonsDesc: 'Фазо барои оила', catMinivans: 'Минивэнҳо', catMinivansDesc: 'Роҳатӣ барои гурӯҳ', advLabel: 'Бартариҳо', advTitle: 'Чаро моро интихоб мекунанд', adv1Title: 'Сифати премиум', adv1Text: 'Санҷиши дақиқ.', adv2Title: 'Нархҳои беҳтарин', adv2Text: 'Нархгузории шаффоф.', adv3Title: 'Расмиёти тез', adv3Text: 'Дар 30 дақиқа.', adv4Title: 'Дастгирии 24/7', adv4Text: 'Кӯмаки техникӣ.', revLabel: 'Шарҳҳо', revTitle: 'Муштариён чӣ мегӯянд', review1Text: 'Mercedes E-Class. Олӣ!', review2Text: 'Lexus LX 570 барои тӯй. Беҳтарин!', review3Text: 'Rentacar ним сол. Равшан!', review4Text: 'Land Cruiser ба кӯҳҳо. Аъло!', faqLabel: 'FAQ', faqTitle: 'Саволҳо', faq1Q: 'Мӯҳлати ҳадди ақал?', faq1A: '1 рӯз (24 соат).', faq2Q: 'Аз чанд сола?', faq2A: 'Аз 21 сола, таҷриба 2 сол.', faq3Q: 'Гарав?', faq3A: '1000-5000 TJS.', faq4Q: 'уқуқи B?', faq4A: 'Бале.', contLabel: 'Тамос', contTitle: 'Бо мо тамос гиред', contactPhone: 'Телефон', contactAddress: 'Суроға', routeBtn: 'Масир созед', footerDesc: 'Кирояи премиум дар Душанбе.', footerNav: 'Навигатсия', footerLegal: 'Ҳуқуқӣ', privacyPolicy: 'Сиёсати махфият', termsOfService: 'Шартҳои истифода', allRightsReserved: 'Ҳамаи ҳуқуқҳо ҳифз шудаанд.', backHome: 'Ба асосӣ', backCategory: 'Ба категория', perDay: '/ рӯз', bookCar: 'Брон кунед', carAbout: 'Дар бораи мошин', carSpecs: 'Хусусиятҳо', carIncludes: 'Чӣ дохил аст', quickBook: 'Бронкунии тез', formName: 'Ном', formPhone: 'Телефон', formPickupDate: 'Санаи гирифтан', formReturnDate: 'Санаи баргардонидан', calcTotal: 'Ҳамагӣ', bookViaWhatsapp: 'Тавассути WhatsApp', condTitle: 'Шартҳои кироя', condSubtitle: 'Ҳамаи он чизе, ки бояд донед', condReqTitle: 'Талабот', condReq1: 'Синну сол аз 21', condReq2: 'Таҷриба 2 сол', condReq3: 'Ҳуқуқи B', condReq4: 'Паспорт', condReq5: 'Телефон', condPayTitle: 'Пардохт', condPay1: 'Нақд ё интиқол', condPay2: 'Гаров: 1000-5000 TJS', condPay3: 'Ҳангоми гирифтан', condPay4: 'Аз 7 рӯз — 10%', condPay5: 'Баки пур ё бе пуркунӣ', condDocTitle: 'Ҳуҷҷатҳо', condDoc1: 'Шартномаи расмӣ', condDoc2: 'Акти қабул-супоридан', condDoc3: 'Фото ва видео', condDoc4: 'Шаффоф', condInsTitle: 'Суғурта', condIns1: 'Ҳама суғурта', condIns2: 'Масъулияти ҚҚР', condIns3: 'Ба сеюм манъ', condIns4: 'Тиҷоратӣ манъ', condIns5: 'Баромадан бо розигӣ', condRetTitle: 'Баргардонидан', condRet1: 'Дар вақт', condRet2: 'Таъхир — доплата', condRet3: 'Тоза', condRet4: 'Гаров 24 соат', condRet5: 'Зарар — аз гаров', condCancelTitle: 'Бекор кардан', condCancel1: 'Ройгон 24 соат', condCancel2: 'Камтар — 30%', condCancel3: 'Наомадан — 100%', condCancel4: '1 маротиба ройгон' },
+            en: { menuHome: 'Home', menuCatalog: 'Car Catalog', menuConditions: 'Rental Terms', menuReviews: 'Reviews', menuAddress: 'Address', menuContacts: 'Contacts', selectLang: 'Language', heroBadge: 'Premium service since 2015', heroTitle1: 'Car Rental in', heroTitle2: 'at the ', heroTitle3: 'highest level', heroSubtitle: 'Fast processing in 30 minutes ✦ Minimal deposit ✦ Premium fleet', viewCars: 'View Catalog', bookNow: 'Message on WhatsApp', stat1: 'Years on market', stat2: 'Happy clients', stat3: 'Cars', stat4: 'Positive reviews', catLabel: 'Our Fleet', catTitle: 'Choose Category', catSubtitle: 'From economy to premium SUVs', catSedans: 'Sedans', catSedansDesc: 'Business comfort', catSUVs: 'SUVs', catSUVsDesc: 'Power for any road', catCrossovers: 'Crossovers', catCrossoversDesc: 'Versatility', catWagons: 'Wagons', catWagonsDesc: 'Family space', catMinivans: 'Minivans', catMinivansDesc: 'Group comfort', advLabel: 'Advantages', advTitle: 'Why Choose Us', adv1Title: 'Premium Quality', adv1Text: 'Thorough inspection.', adv2Title: 'Best Prices', adv2Text: 'Transparent pricing.', adv3Title: 'Fast Processing', adv3Text: 'Get your car in 30 min.', adv4Title: '24/7 Support', adv4Text: 'Round-the-clock help.', revLabel: 'Reviews', revTitle: 'What clients say', review1Text: 'Rented Mercedes E-Class. Perfect!', review2Text: 'Lexus LX 570 for wedding. Flawless!', review3Text: 'Using Rentacar 6 months. Clear!', review4Text: 'Land Cruiser for mountains. Excellent!', faqLabel: 'FAQ', faqTitle: 'FAQ', faq1Q: 'Minimum period?', faq1A: '1 day (24 hours).', faq2Q: 'From what age?', faq2A: 'From 21, 2 years experience.', faq3Q: 'Deposit?', faq3A: '1000-5000 TJS.', faq4Q: 'Category B?', faq4A: 'Yes, required.', contLabel: 'Contacts', contTitle: 'Contact Us', contactPhone: 'Phone', contactAddress: 'Address', routeBtn: 'Get Directions', footerDesc: 'Premium rental in Dushanbe.', footerNav: 'Navigation', footerLegal: 'Legal', privacyPolicy: 'Privacy Policy', termsOfService: 'Terms of Service', allRightsReserved: 'All rights reserved.', backHome: 'Back to Home', backCategory: 'Back to Category', perDay: '/ day', bookCar: 'Book Now', carAbout: 'About the Car', carSpecs: 'Specifications', carIncludes: 'What\'s Included', quickBook: 'Quick Booking', formName: 'Name', formPhone: 'Phone', formPickupDate: 'Pickup Date', formReturnDate: 'Return Date', calcTotal: 'Total', bookViaWhatsapp: 'Book via WhatsApp', condTitle: 'Rental Terms', condSubtitle: 'Everything you need to know', condReqTitle: 'Requirements', condReq1: 'Age from 21', condReq2: 'Experience 2+ years', condReq3: 'Category B license', condReq4: 'Passport', condReq5: 'Contact phone', condPayTitle: 'Payment', condPay1: 'Cash or transfer', condPay2: 'Deposit: 1000-5000 TJS', condPay3: 'Upon receiving', condPay4: '7+ days — 10% off', condPay5: 'Full tank or empty', condDocTitle: 'Documents', condDoc1: 'Official contract', condDoc2: 'Acceptance act', condDoc3: 'Photo/video', condDoc4: 'Transparent', condInsTitle: 'Insurance', condIns1: 'All insured', condIns2: 'Traffic responsibility', condIns3: 'No third parties', condIns4: 'No commercial use', condIns5: 'Leaving RT by agreement', condRetTitle: 'Return', condRet1: 'Agreed time', condRet2: 'Delay — extra payment', condRet3: 'Clean condition', condRet4: 'Deposit 24 hours', condRet5: 'Damage — deduction', condCancelTitle: 'Cancellation', condCancel1: 'Free 24h before', condCancel2: 'Less than 24h — 30%', condCancel3: 'No-show — 100%', condCancel4: 'Date transfer 1 time free' }
+        };
+
+        let currentLang = 'ru';
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentLang = this.dataset.lang;
+                updateLanguage();
+            });
+        });
+
+        function updateLanguage() {
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.dataset.lang;
+                if (translations[currentLang][key]) el.innerHTML = translations[currentLang][key];
+            });
+        }
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+
+        document.querySelectorAll('input[type="tel"]').forEach(input => {
+            input.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.startsWith('992')) value = '+' + value;
+                else if (!value.startsWith('+') && value.length > 0) value = '+992' + value;
+                if (value.length > 13) value = value.substring(0, 13);
+                e.target.value = value;
+            });
+        });
+
+        updateLanguage();
+    </script>
+</body>
+</html>
